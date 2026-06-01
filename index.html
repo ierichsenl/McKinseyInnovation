@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>McKinsey Innovation Office · MVP Showcase</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1a56db;--gold:#d4a843;--ink:#111827;--slate:#4a5568;--muted:#94a3b8;--bg:#f8fafc;--wh:#fff;--bd:#e2e8f0;--lt:#f1f5f9;--green:#065f46;--red:#991b1b;--amber:#92400e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3',sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:14px}
+.mono{font-family:'IBM Plex Mono',monospace}.serif{font-family:'Playfair Display',serif}
+
+/* Master header */
+.master{background:var(--ink);color:var(--wh);padding:0 32px;height:48px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.mbrand{font-family:'Playfair Display',serif;font-size:18px}.mbrand i{font-style:italic}
+.mlabel{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#888;letter-spacing:2px;text-transform:uppercase}
+.mtoggle{display:flex;background:#1f1f1f;border-radius:4px;padding:3px}
+.mtoggle button{background:none;border:none;color:#888;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1px;padding:6px 16px;cursor:pointer;border-radius:3px;text-transform:uppercase;transition:all 0.2s}
+.mtoggle button.on{background:var(--gold);color:var(--ink)}
+.mtoggle button:hover:not(.on){color:var(--wh)}
+
+/* Header (shared) */
+.hdr{background:var(--wh);border-bottom:1px solid var(--bd);position:sticky;top:48px;z-index:50}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 32px}
+.hdr-brand{font-family:'Playfair Display',serif;font-size:18px;color:var(--ink)}.hdr-brand i{font-style:italic}
+.hdr-label{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:var(--blue);letter-spacing:2px;text-transform:uppercase;margin-left:20px}
+.hdr-demo{font-family:'IBM Plex Mono',monospace;font-size:8px;font-weight:600;background:var(--gold);color:#fff;padding:2px 8px;letter-spacing:1px;border-radius:2px;margin-left:12px}
+.hdr-user{display:flex;align-items:center;gap:12px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.avatar-dk{background:var(--ink)}
+
+.tabs{display:flex;border-top:1px solid var(--bd);padding:0 32px}
+.tab{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:12px 24px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab:hover{color:var(--blue)}
+
+.app{display:none}
+.app.active{display:block}
+
+/* Content */
+.content{max-width:1100px;margin:0 auto;padding:24px 24px 48px;display:none}
+.content.active{display:block}
+.sec-label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.sec-title{font-family:'Playfair Display',serif;font-size:30px;font-weight:400;color:var(--ink);margin-bottom:6px}
+.sec-sub{font-size:14px;color:var(--muted);margin-bottom:22px}
+.h3{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.h3g{color:var(--gold)}
+.h4{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;font-style:italic;color:var(--ink);margin-bottom:3px}
+
+.card{background:var(--wh);border:1px solid var(--bd)}
+.signal{border-left:3px solid var(--blue);cursor:pointer;margin-bottom:12px}
+.signal.med{border-left-color:var(--muted)}
+.signal-header{padding:16px 20px}
+.signal-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pill{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;letter-spacing:1px;padding:2px 8px;display:inline-block}
+.pill-h{background:var(--blue);color:#fff}.pill-m{background:var(--lt);color:var(--slate)}.pill-g{background:var(--gold);color:#fff}
+.signal-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;font-style:italic;color:var(--ink);line-height:1.3}
+.signal-body{padding:0 20px 20px;border-top:1px solid var(--bd);display:none}
+.signal.open .signal-body{display:block}
+.signal.open{border-color:var(--blue)}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.action-item{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.action-num{width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.gold-bar{border-left:3px solid var(--gold);padding-left:12px}
+.source{font-size:11px;color:var(--muted);font-style:italic;border-top:1px solid var(--bd);padding-top:8px;margin-top:16px}
+
+.sc-card{background:var(--wh);border:1px solid var(--bd);border-top:3px solid var(--bd);padding:16px;cursor:pointer}
+.sc-card.active{border-color:var(--blue);border-top-color:var(--blue)}
+.chart-box{background:var(--wh);border:1px solid var(--bd);padding:20px}
+.rec-box{background:var(--wh);border:1px solid var(--bd);border-left:3px solid var(--gold);padding:16px;margin-top:16px}
+
+.ptbl{width:100%;border-collapse:collapse}
+.ptbl th{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:var(--blue);letter-spacing:1px;text-transform:uppercase;text-align:left;padding:10px 14px;border-bottom:2px solid var(--blue)}
+.ptbl td{padding:10px 14px;border-bottom:1px solid var(--bd);font-size:14px;color:var(--slate)}
+.ptbl td:first-child{color:var(--ink);font-weight:600}
+.ptbl td:nth-child(2){color:var(--blue);font-weight:700}
+.ptbl tr:nth-child(even){background:var(--bg)}
+.rank{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;letter-spacing:1px;padding:2px 8px}
+.rank-up{background:#ecfdf5;color:#065f46}.rank-mid{background:var(--lt);color:var(--slate)}.rank-down{background:#fef2f2;color:#991b1b}
+
+.partner-card{background:var(--wh);border:1px solid var(--bd);padding:20px;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;margin-bottom:12px}
+.p-avatar{width:56px;height:56px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Playfair Display',serif;font-size:18px}
+.book-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:1px;background:var(--blue);color:#fff;border:none;padding:10px 20px;cursor:pointer}
+.book-btn.booked{background:#065f46}
+.confirm{background:#ecfdf5;border:1px solid #a7f3d0;padding:16px;margin-bottom:20px;display:none;align-items:center;gap:12px}
+.confirm.show{display:flex}
+
+svg text{font-family:'IBM Plex Mono',monospace}
+
+.ftr{border-top:1px solid var(--bd);padding:12px 32px;display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;background:var(--wh)}
+
+/* FORGE SPECIFIC */
+.forge-stage{background:var(--wh);border:1px solid var(--bd);padding:24px;margin-bottom:16px}
+.stage-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--bd)}
+.case-meta{display:flex;gap:24px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px}
+.case-meta b{color:var(--ink);font-weight:600}
+
+textarea{width:100%;padding:12px 14px;border:1px solid var(--bd);font-family:inherit;font-size:14px;color:var(--ink);outline:none;resize:vertical;line-height:1.5;font-weight:400}
+textarea:focus{border-color:var(--blue)}
+
+.btn-primary{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1px;background:var(--blue);color:#fff;border:none;padding:12px 24px;cursor:pointer}
+.btn-primary:hover{background:#1e40af}
+
+.panelist{background:var(--wh);border:1px solid var(--bd);border-left:3px solid var(--blue);padding:18px;margin-bottom:12px}
+.panelist-hdr{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.p-photo{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:14px;font-style:italic}
+.q-bubble{background:var(--bg);padding:12px 14px;border-radius:6px;font-size:14px;color:var(--ink);line-height:1.5;margin-bottom:8px}
+.q-bubble:before{content:"\"";font-family:'Playfair Display',serif;font-size:18px;color:var(--blue);margin-right:2px}
+
+.compare-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1px solid var(--bd);background:var(--wh)}
+.cmp-col{padding:16px 18px;border-right:1px solid var(--bd)}
+.cmp-col:last-child{border-right:none}
+.cmp-col h5{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.cmp-you h5{color:var(--blue)}.cmp-mc h5{color:var(--gold)}.cmp-out h5{color:var(--green)}
+.cmp-col p{font-size:13px;color:var(--slate);line-height:1.55}
+
+.score-big{display:grid;grid-template-columns:1fr 2fr;gap:24px;margin-bottom:20px}
+.score-hero{background:var(--wh);border:1px solid var(--bd);padding:24px;text-align:center}
+.score-num{font-family:'Playfair Display',serif;font-size:72px;color:var(--blue);line-height:1}
+.score-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:4px}
+.score-trend{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--green);margin-top:8px}
+
+.dim-list{background:var(--wh);border:1px solid var(--bd);padding:20px}
+.dim{margin-bottom:14px}
+.dim:last-child{margin-bottom:0}
+.dim-hdr{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.dim-name{font-weight:600;color:var(--ink)}
+.dim-score{font-family:'IBM Plex Mono',monospace;color:var(--blue);font-weight:600}
+.dim-bar{height:6px;background:var(--lt);border-radius:3px;overflow:hidden}
+.dim-fill{height:100%;background:var(--blue);border-radius:3px}
+.dim-note{font-size:11px;color:var(--muted);margin-top:3px;font-style:italic}
+</style>
+</head>
+<body>
+
+<!-- MASTER HEADER -->
+<div class="master">
+  <div style="display:flex;align-items:center;gap:24px">
+    <span class="mbrand">McKinsey<i>&amp;</i>Company</span>
+    <span class="mlabel">Innovation Office · MVP Showcase</span>
+  </div>
+  <div class="mtoggle">
+    <button class="on" onclick="showApp('iroom', this)">InsightRoom</button>
+    <button onclick="showApp('forge', this)">Forge</button>
+  </div>
+</div>
+
+<!-- ───────── INSIGHTROOM ───────── -->
+<div class="app active" id="app-iroom">
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div style="display:flex;align-items:center">
+      <span class="hdr-brand">InsightRoom</span>
+      <span class="hdr-label" style="margin-left:14px">CLIENT PRODUCT · MID-MARKET STRATEGY</span>
+      <span class="hdr-demo">PROTOTYPE</span>
+    </div>
+    <div class="hdr-user">
+      <div class="avatar">EM</div>
+      <div style="font-size:13px;color:var(--slate)"><div style="font-weight:600">Elena Marchetti</div><div style="font-size:11px;color:var(--muted)">VP Strategy · Marchetti Industrial · $320M</div></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('ir',0,this)">Monday Brief</button>
+    <button class="tab" onclick="showTab('ir',1,this)">Scenario Planner</button>
+    <button class="tab" onclick="showTab('ir',2,this)">Peer Dashboard</button>
+    <button class="tab" onclick="showTab('ir',3,this)">Partner Connect</button>
+  </div>
+</div>
+
+<div class="content active" id="ir-tab0">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px">
+    <div>
+      <div class="sec-label">MONDAY BRIEF · MAY 19, 2026</div>
+      <div class="sec-title">This Week's Strategic Signals</div>
+      <div style="font-size:14px;color:var(--muted)">3 signals ranked by relevance to your industry, geography, and competitive position.</div>
+    </div>
+    <div class="mono" style="font-size:11px;color:var(--muted)">MANUFACTURING · INDUSTRIAL · EUROPE</div>
+  </div>
+
+  <div class="signal open" onclick="toggleSignal(this)">
+    <div class="signal-header">
+      <div class="signal-meta"><div><span class="pill pill-h">HIGH</span> <span class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-left:8px">MANUFACTURING · SUPPLY CHAIN</span></div><span style="font-size:12px;color:var(--muted)">May 19, 2026</span></div>
+      <div class="signal-title">US Tariff Rate Jumps from 2.2% to 17% on Industrial Imports</div>
+    </div>
+    <div class="signal-body">
+      <div class="g2">
+        <div>
+          <div class="h3" style="margin-top:16px">WHAT HAPPENED</div>
+          <p style="font-size:14px;color:var(--slate);line-height:1.6">The average effective tariff rate on US imports has increased from 2.2% (end of 2024) to approximately 17%. For mid-market manufacturers with cross-border supply chains, this translates to 6-12% margin compression on imported components. 46% of manufacturers responded to tariff changes within one business week.</p>
+          <div class="h3 h3g" style="margin-top:14px">MCKINSEY ANALYSIS</div>
+          <div class="gold-bar" style="margin-top:4px"><p style="font-size:14px;color:var(--ink);line-height:1.6;font-weight:500">Immediate action: model the impact of 17% tariff rates on your top 5 imported components. Companies that pre-negotiated alternative sourcing in Q4 2025 are now 3-6 months ahead. USMCA carve-outs remain the single largest mitigant.</p></div>
+        </div>
+        <div>
+          <div class="h3" style="margin-top:16px">RECOMMENDED ACTIONS</div>
+          <div style="margin-top:8px">
+            <div class="action-item"><div class="action-num">1</div><span style="font-size:14px;color:var(--slate)">Run tariff impact model on top 10 SKUs</span></div>
+            <div class="action-item"><div class="action-num">2</div><span style="font-size:14px;color:var(--slate)">Identify USMCA-eligible suppliers</span></div>
+            <div class="action-item"><div class="action-num">3</div><span style="font-size:14px;color:var(--slate)">Brief the board on margin exposure</span></div>
+          </div>
+          <div class="source">Source: KPMG Supply Chain Report (Mar 2026); CFO Plans Manufacturing Analysis (May 2026)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="signal med" onclick="toggleSignal(this)">
+    <div class="signal-header">
+      <div class="signal-meta"><div><span class="pill pill-m">MEDIUM</span> <span class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-left:8px">MANUFACTURING · TECHNOLOGY</span></div><span style="font-size:12px;color:var(--muted)">May 18, 2026</span></div>
+      <div class="signal-title">91% of Mid-Market Manufacturers Now Using Gen AI, but ROI Remains Unclear</div>
+    </div>
+    <div class="signal-body">
+      <div class="g2">
+        <div>
+          <div class="h3" style="margin-top:16px">WHAT HAPPENED</div>
+          <p style="font-size:14px;color:var(--slate);line-height:1.6">West Monroe's 2026 report shows 91% adoption of generative AI among mid-market manufacturers, up from 62% in 2024. Most deployments remain in pilot phase. The operating model is not evolving as quickly as the technology.</p>
+          <div class="h3 h3g" style="margin-top:14px">MCKINSEY ANALYSIS</div>
+          <div class="gold-bar" style="margin-top:4px"><p style="font-size:14px;color:var(--ink);line-height:1.6;font-weight:500">The gap between AI adoption and AI value is your opportunity. Competitors who scale AI beyond pilots will gain 15-25% productivity advantages. Focus on 3 use cases with clear KPIs.</p></div>
+        </div>
+        <div>
+          <div class="h3" style="margin-top:16px">RECOMMENDED ACTIONS</div>
+          <div style="margin-top:8px">
+            <div class="action-item"><div class="action-num">1</div><span style="font-size:14px;color:var(--slate)">Audit current AI pilots for measurable ROI</span></div>
+            <div class="action-item"><div class="action-num">2</div><span style="font-size:14px;color:var(--slate)">Select 3 highest-value use cases to scale</span></div>
+            <div class="action-item"><div class="action-num">3</div><span style="font-size:14px;color:var(--slate)">Appoint an AI integration owner with P&L accountability</span></div>
+          </div>
+          <div class="source">Source: West Monroe 2026 Mid-Market Manufacturing Outlook</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="signal" onclick="toggleSignal(this)">
+    <div class="signal-header">
+      <div class="signal-meta"><div><span class="pill pill-h">HIGH</span> <span class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-left:8px">MANUFACTURING · M&amp;A</span></div><span style="font-size:12px;color:var(--muted)">May 17, 2026</span></div>
+      <div class="signal-title">Manufacturing M&amp;A Rebounding: Acquirers Now Underwrite Tariff Exposure</div>
+    </div>
+    <div class="signal-body">
+      <div class="g2">
+        <div>
+          <div class="h3" style="margin-top:16px">WHAT HAPPENED</div>
+          <p style="font-size:14px;color:var(--slate);line-height:1.6">Manufacturing deal activity is rebounding after a 45% decline in deal volume by mid-2025. Acquirers now model tariff exposure, digital readiness, and supply chain resilience as core underwriting variables. USMCA-compliant targets command 1.5-2x valuation premiums.</p>
+          <div class="h3 h3g" style="margin-top:14px">MCKINSEY ANALYSIS</div>
+          <div class="gold-bar" style="margin-top:4px"><p style="font-size:14px;color:var(--ink);line-height:1.6;font-weight:500">Your tariff exposure profile is now a valuation driver. Companies with documented supply chain flexibility command premium multiples. No longer optional due diligence.</p></div>
+        </div>
+        <div>
+          <div class="h3" style="margin-top:16px">RECOMMENDED ACTIONS</div>
+          <div style="margin-top:8px">
+            <div class="action-item"><div class="action-num">1</div><span style="font-size:14px;color:var(--slate)">Assess your tariff exposure score</span></div>
+            <div class="action-item"><div class="action-num">2</div><span style="font-size:14px;color:var(--slate)">Document supply chain flexibility</span></div>
+            <div class="action-item"><div class="action-num">3</div><span style="font-size:14px;color:var(--slate)">Model 3 acquisition targets</span></div>
+          </div>
+          <div class="source">Source: ABF Journal (May 2026); Deloitte 2026 Restructuring Outlook</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="content" id="ir-tab1">
+  <div class="sec-label">SCENARIO PLANNER</div>
+  <div class="sec-title">Model Strategic Scenarios in Seconds</div>
+  <div class="sec-sub">Ask a strategic question. InsightRoom models the outcomes using McKinsey's proprietary data.</div>
+
+  <div class="card" style="padding:20px;margin-bottom:20px">
+    <div class="h3">YOUR QUESTION</div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <input id="sc-input" value="What happens to our margins if USMCA carve-outs are removed in Q3 2026?" style="flex:1;padding:10px 14px;border:1px solid var(--bd);font-size:14px;color:var(--ink);outline:none;font-family:inherit">
+      <button onclick="runScenario()" style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;background:var(--blue);color:#fff;border:none;padding:10px 20px;cursor:pointer;letter-spacing:1px">ANALYZE</button>
+    </div>
+  </div>
+
+  <div class="g3" style="margin-bottom:20px">
+    <div class="sc-card active" onclick="selectScenario(0)">
+      <div class="mono" style="font-size:10px;font-weight:600;color:var(--blue);letter-spacing:1px;margin-bottom:4px">SCENARIO 1</div>
+      <div class="h4">Base Case</div>
+      <p style="font-size:13px;color:var(--slate);line-height:1.5;margin-top:4px">USMCA carve-outs maintained, tariff stabilizes at 12-15%. Gradual diversification.</p>
+    </div>
+    <div class="sc-card" onclick="selectScenario(1)">
+      <div class="mono" style="font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1px;margin-bottom:4px">SCENARIO 2</div>
+      <div class="h4">Tariff Escalation</div>
+      <p style="font-size:13px;color:var(--slate);line-height:1.5;margin-top:4px">USMCA removed. Effective rate 22-25%. Rapid reshoring required.</p>
+    </div>
+    <div class="sc-card" onclick="selectScenario(2)">
+      <div class="mono" style="font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1px;margin-bottom:4px">SCENARIO 3</div>
+      <div class="h4">Nearshoring Pivot</div>
+      <p style="font-size:13px;color:var(--slate);line-height:1.5;margin-top:4px">Aggressive Mexico/LATAM sourcing. 18-month disruption, then advantage.</p>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="chart-box">
+      <div class="h3" style="margin-bottom:12px">GROSS MARGIN PROJECTION (%)</div>
+      <canvas id="marginChart" width="480" height="220"></canvas>
+    </div>
+    <div class="chart-box">
+      <div class="h3" style="margin-bottom:12px">REVENUE PROJECTION ($M)</div>
+      <canvas id="revenueChart" width="480" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <div class="h3 h3g">MCKINSEY RECOMMENDATION</div>
+    <p id="sc-rec" style="font-size:14px;color:var(--ink);line-height:1.6;margin-top:4px">Under the base case, maintain current sourcing with incremental diversification. Monitor USMCA negotiations quarterly. Your margins hold above 17%, giving you room to invest in AI-driven supply chain optimization.</p>
+  </div>
+</div>
+
+<div class="content" id="ir-tab2">
+  <div class="sec-label">PEER DASHBOARD</div>
+  <div class="sec-title">Your Performance vs. Industry Peers</div>
+  <div class="sec-sub">Benchmarked against 340+ mid-market industrial manufacturers ($100M-$500M). Updated monthly.</div>
+
+  <div class="card" style="overflow:hidden;margin-bottom:20px">
+    <table class="ptbl">
+      <thead><tr><th>Metric</th><th>You</th><th>P25</th><th>Median</th><th>P75</th><th>Position</th></tr></thead>
+      <tbody>
+        <tr><td>Revenue Growth (YoY)</td><td>5.2%</td><td>2.1%</td><td>4.8%</td><td>7.3%</td><td><span class="rank rank-up">ABOVE MEDIAN</span></td></tr>
+        <tr><td>Gross Margin</td><td>18.2%</td><td>14.5%</td><td>17.8%</td><td>22.1%</td><td><span class="rank rank-mid">AT MEDIAN</span></td></tr>
+        <tr><td>EBITDA Margin</td><td>9.1%</td><td>6.2%</td><td>8.9%</td><td>12.4%</td><td><span class="rank rank-mid">AT MEDIAN</span></td></tr>
+        <tr><td>Revenue per Employee</td><td>$267K</td><td>$195K</td><td>$248K</td><td>$310K</td><td><span class="rank rank-up">ABOVE MEDIAN</span></td></tr>
+        <tr><td>Tariff Exposure (% COGS)</td><td>28%</td><td>12%</td><td>22%</td><td>35%</td><td><span class="rank rank-up">ABOVE MEDIAN</span></td></tr>
+        <tr><td>AI Maturity Score</td><td>2.4/5</td><td>1.8/5</td><td>2.8/5</td><td>3.5/5</td><td><span class="rank rank-down">BELOW MEDIAN</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="g2">
+    <div class="chart-box">
+      <div class="h3" style="margin-bottom:12px">REVENUE COMPARISON ($M)</div>
+      <canvas id="peerChart" width="480" height="220"></canvas>
+    </div>
+    <div class="card" style="border-left:3px solid var(--gold);padding:20px">
+      <div class="h3 h3g">MCKINSEY INSIGHT</div>
+      <p style="font-size:14px;color:var(--ink);line-height:1.6;margin-top:6px">Your revenue growth (5.2%) outpaces the median (4.8%), but your <strong>AI Maturity Score (2.4/5)</strong> lags. McKinsey data shows top-quartile AI maturity achieves 18% higher EBITDA margins within 24 months.</p>
+      <p style="font-size:14px;color:var(--ink);line-height:1.6;margin-top:10px">Your <strong>tariff exposure (28% of COGS)</strong> is above median (22%). Combined with the 17% effective tariff rate, this represents ~$16M in annual margin risk.</p>
+    </div>
+  </div>
+</div>
+
+<div class="content" id="ir-tab3">
+  <div class="sec-label">PARTNER CONNECT</div>
+  <div class="sec-title">Book a McKinsey Partner Call</div>
+  <div class="sec-sub">30 minutes with a sector expert. Your recent briefs and scenarios are pre-loaded.</div>
+
+  <div class="confirm" id="confirmBox">
+    <span style="font-size:20px">✓</span>
+    <div><div style="font-size:14px;font-weight:600;color:#065f46" id="confirmName"></div><div style="font-size:12px;color:#047857">You will receive a calendar invite within 24 hours.</div></div>
+  </div>
+
+  <div class="partner-card">
+    <div class="p-avatar">SC</div>
+    <div>
+      <div class="serif" style="font-size:17px;font-weight:700;font-style:italic">Dr. Sarah Chen</div>
+      <div style="font-size:13px;color:var(--blue);font-weight:600;margin-top:2px">Senior Partner, Manufacturing &amp; Supply Chain</div>
+      <div style="font-size:13px;color:var(--slate);margin-top:4px">Tariff strategy, nearshoring, supply chain resilience</div>
+      <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:6px">NEXT AVAILABLE: MAY 28, JUN 4, JUN 11</div>
+    </div>
+    <button class="book-btn" onclick="bookPartner(this,'Dr. Sarah Chen')">BOOK CALL</button>
+  </div>
+
+  <div class="partner-card">
+    <div class="p-avatar">MV</div>
+    <div>
+      <div class="serif" style="font-size:17px;font-weight:700;font-style:italic">Marco Vitali</div>
+      <div style="font-size:13px;color:var(--blue);font-weight:600;margin-top:2px">Partner, Industrial Operations</div>
+      <div style="font-size:13px;color:var(--slate);margin-top:4px">AI in manufacturing, operational efficiency, M&amp;A integration</div>
+      <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:6px">NEXT AVAILABLE: JUN 2, JUN 9, JUN 16</div>
+    </div>
+    <button class="book-btn" onclick="bookPartner(this,'Marco Vitali')">BOOK CALL</button>
+  </div>
+
+  <div class="partner-card">
+    <div class="p-avatar">PN</div>
+    <div>
+      <div class="serif" style="font-size:17px;font-weight:700;font-style:italic">Priya Narayanan</div>
+      <div style="font-size:13px;color:var(--blue);font-weight:600;margin-top:2px">Partner, Digital &amp; Analytics</div>
+      <div style="font-size:13px;color:var(--slate);margin-top:4px">AI strategy, data governance, digital transformation at scale</div>
+      <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:6px">NEXT AVAILABLE: MAY 30, JUN 6, JUN 13</div>
+    </div>
+    <button class="book-btn" onclick="bookPartner(this,'Priya Narayanan')">BOOK CALL</button>
+  </div>
+</div>
+
+<div class="ftr">
+  <span>MCKINSEY INSIGHTROOM · PROFESSIONAL TIER · $25,000/YEAR</span>
+  <span>DATA UPDATED: MAY 19, 2026</span>
+</div>
+</div>
+
+<!-- ───────── FORGE ───────── -->
+<div class="app" id="app-forge">
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div style="display:flex;align-items:center">
+      <span class="hdr-brand">Forge</span>
+      <span class="hdr-label" style="margin-left:14px">INTERNAL · THE JUDGMENT ENGINE</span>
+      <span class="hdr-demo">PROTOTYPE</span>
+    </div>
+    <div class="hdr-user">
+      <div class="avatar avatar-dk">LH</div>
+      <div style="font-size:13px;color:var(--slate)"><div style="font-weight:600">Lucas Hartmann</div><div style="font-size:11px;color:var(--muted)">1st-yr Associate · London · Joined Sept 2025</div></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('fg',0,this)">The Rep</button>
+    <button class="tab" onclick="showTab('fg',1,this)">The Room</button>
+    <button class="tab" onclick="showTab('fg',2,this)">The Reveal</button>
+    <button class="tab" onclick="showTab('fg',3,this)">The Profile</button>
+  </div>
+</div>
+
+<!-- THE REP -->
+<div class="content active" id="fg-tab0">
+  <div class="sec-label">THE REP · WEEK 9 · CASE 08 OF 20</div>
+  <div class="sec-title">Make the Call. From a Blank Page.</div>
+  <div class="sec-sub">A real frozen McKinsey engagement. Lilli has compiled the brief. You make the recommendation.</div>
+
+  <div class="forge-stage">
+    <div class="stage-hdr">
+      <div>
+        <div class="mono" style="font-size:11px;color:var(--blue);letter-spacing:1.5px;font-weight:600;margin-bottom:4px">LIVE CASE · ANONYMIZED</div>
+        <div class="serif" style="font-size:22px;font-style:italic;font-weight:700">Aurora Components · The Tariff Dilemma</div>
+      </div>
+      <div class="case-meta">
+        <div><b>Sector</b><br>Auto Parts</div>
+        <div><b>Revenue</b><br>$480M</div>
+        <div><b>Geography</b><br>EU + 64% US revenue</div>
+        <div><b>Engagement</b><br>2024 · 6 weeks</div>
+      </div>
+    </div>
+
+    <div class="h3">THE STRATEGIC QUESTION</div>
+    <div style="font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--ink);margin:6px 0 16px;line-height:1.4">Aurora's CEO is considering acquiring Sonora Manufacturing, a $90M Mexican components supplier, primarily to shield US revenue from the 17% effective tariff rate. The board is split. Should they proceed?</div>
+
+    <div class="h3 h3g">LILLI'S BRIEFING</div>
+    <div style="background:var(--bg);padding:14px 16px;margin-top:6px;font-size:14px;color:var(--slate);line-height:1.6">
+      <p style="margin-bottom:8px"><strong style="color:var(--ink)">Financials:</strong> Aurora generates 64% of revenue ($307M) from US clients. Current tariff exposure: ~$52M annually at 17% rate. Sonora produces 70% of the component lines Aurora imports; acquisition price ~$90M (1.2x revenue, in line with comps).</p>
+      <p style="margin-bottom:8px"><strong style="color:var(--ink)">Market context:</strong> 12 mid-market auto suppliers have announced similar Mexico-sourcing moves in the past 18 months. USMCA carve-outs remain the largest mitigant, but their political durability is uncertain.</p>
+      <p><strong style="color:var(--ink)">Risk profile:</strong> Sonora's quality systems are 2 years behind Aurora's standards. Cultural integration risk (Aurora's German ownership, Sonora's family-led structure). Aurora's net debt is currently 1.8x EBITDA; the acquisition would push this to 3.4x.</p>
+    </div>
+  </div>
+
+  <div class="forge-stage">
+    <div class="h3">YOUR RECOMMENDATION</div>
+    <textarea id="rec-text" rows="3" style="margin-top:8px" placeholder="State your recommendation in one sentence. What should Aurora do?">Acquire Sonora via a phased 51% equity stake, with full buyout option at year 3, contingent on quality system integration milestones.</textarea>
+
+    <div class="h3" style="margin-top:18px">YOUR REASONING (3 SENTENCES)</div>
+    <textarea id="reason-text" rows="5" style="margin-top:8px" placeholder="Why? What is the call really about?">A full acquisition concentrates execution risk while USMCA uncertainty remains. A phased equity stake captures the tariff shielding now (Sonora's existing operations qualify immediately) while preserving optionality if regulatory or quality issues emerge. The year-3 buyout option creates accountability without forcing premature integration.</textarea>
+
+    <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center">
+      <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px">CASE 08 · ESTIMATED TIME: 45 MINUTES</div>
+      <button class="btn-primary" onclick="showApp('forge', null); showTab('fg', 1, document.querySelectorAll('#app-forge .tab')[1])">SUBMIT TO THE ROOM →</button>
+    </div>
+  </div>
+</div>
+
+<!-- THE ROOM -->
+<div class="content" id="fg-tab1">
+  <div class="sec-label">THE ROOM · CASE 08 · DEFENSE</div>
+  <div class="sec-title">Defend Your Call to the Panel.</div>
+  <div class="sec-sub">Three AI panelists trained on real CFO, division-head, and board-chair pushback. Answer like you would in the room.</div>
+
+  <div class="panelist">
+    <div class="panelist-hdr">
+      <div class="p-photo">SC</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:16px;font-style:italic;font-weight:700">Sarah Chen · Skeptical CFO</div>
+        <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:2px">CAPITAL EFFICIENCY · BALANCE SHEET RISK</div>
+      </div>
+    </div>
+    <div class="q-bubble">A phased 51% stake still puts $46M on our balance sheet today, pushing net debt to 2.7x EBITDA. If USMCA carve-outs hold and tariffs ease in 2027, we will have overpaid for insurance we no longer need. Why not just renegotiate sourcing contracts and wait six months?</div>
+    <div class="mono" style="font-size:10px;color:var(--blue);letter-spacing:1px;margin-top:6px;font-weight:600">YOUR ANSWER</div>
+    <textarea rows="2" style="margin-top:4px" placeholder="Respond in 2-3 sentences..."></textarea>
+  </div>
+
+  <div class="panelist">
+    <div class="panelist-hdr">
+      <div class="p-photo">MV</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:16px;font-style:italic;font-weight:700">Marco Vitali · Division Head</div>
+        <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:2px">OPERATIONAL INTEGRATION · CUSTOMER RISK</div>
+      </div>
+    </div>
+    <div class="q-bubble">Our top three US customers audit our quality systems quarterly. Sonora is two years behind on certifications. The day we announce, our customers' procurement teams will flag this. We could lose 15-20% of US revenue before tariffs would have cost us that. How do you sequence this?</div>
+    <div class="mono" style="font-size:10px;color:var(--blue);letter-spacing:1px;margin-top:6px;font-weight:600">YOUR ANSWER</div>
+    <textarea rows="2" style="margin-top:4px" placeholder="Respond in 2-3 sentences..."></textarea>
+  </div>
+
+  <div class="panelist">
+    <div class="panelist-hdr">
+      <div class="p-photo">HT</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:16px;font-style:italic;font-weight:700">Helena Tanaka · Board Chair</div>
+        <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:2px">STRATEGIC OPTIONALITY · EXIT SCENARIOS</div>
+      </div>
+    </div>
+    <div class="q-bubble">A 51% stake with a year-3 buyout option sounds clever, but Sonora's family owners will not sign that. They have walked away from two similar deals in the past 24 months. What is your fallback structure if they reject the option clause, and at what point do you walk?</div>
+    <div class="mono" style="font-size:10px;color:var(--blue);letter-spacing:1px;margin-top:6px;font-weight:600">YOUR ANSWER</div>
+    <textarea rows="2" style="margin-top:4px" placeholder="Respond in 2-3 sentences..."></textarea>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+    <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px">3 OF 3 QUESTIONS · DEFENSE STAGE</div>
+    <button class="btn-primary" onclick="showTab('fg', 2, document.querySelectorAll('#app-forge .tab')[2])">SEE THE REVEAL →</button>
+  </div>
+</div>
+
+<!-- THE REVEAL -->
+<div class="content" id="fg-tab2">
+  <div class="sec-label">THE REVEAL · CASE 08 · OUTCOME</div>
+  <div class="sec-title">What McKinsey Advised. What the Client Did. What Happened.</div>
+  <div class="sec-sub">The truth, with the 12-month outcome. The gap between your reasoning and reality is the lesson.</div>
+
+  <div class="compare-grid">
+    <div class="cmp-col cmp-you">
+      <h5>Your recommendation</h5>
+      <p>Acquire Sonora via a phased 51% equity stake, with full buyout option at year 3, contingent on quality system integration milestones.</p>
+      <div style="margin-top:12px"><span class="pill pill-h">YOU</span></div>
+    </div>
+    <div class="cmp-col cmp-mc">
+      <h5>McKinsey's actual advice</h5>
+      <p>Acquire 51% with a 3-year buyout option, but add a quality remediation escrow of $12M held by Aurora and released against Sonora's certification milestones. Also: secure two of the three top US customers' written sign-off before announcing.</p>
+      <div style="margin-top:12px"><span class="pill pill-g">McKINSEY 2024</span></div>
+    </div>
+    <div class="cmp-col cmp-out">
+      <h5>The outcome at 12 months</h5>
+      <p>Aurora closed the deal in Q1 2025. Two of three top US customers pre-signed. Sonora hit 2 of 3 certification milestones; $4M of the escrow was held back. Tariff exposure on US revenue dropped from $52M to $11M. Margin expanded 2.3 points. Net debt currently 2.9x.</p>
+      <div style="margin-top:12px"><span class="pill" style="background:#ecfdf5;color:#065f46">SUCCESS · WITH CAVEATS</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px" class="card">
+    <div style="padding:18px 20px">
+      <div class="h3 h3g">WHAT THE GAP TEACHES</div>
+      <ul style="font-size:14px;color:var(--slate);line-height:1.7;margin-top:8px;padding-left:18px">
+        <li><strong style="color:var(--ink)">You had the structure right.</strong> The 51% phased stake with year-3 option was the same instrument McKinsey recommended. You correctly identified that full acquisition concentrated risk unacceptably.</li>
+        <li><strong style="color:var(--ink)">You missed the escrow mechanic.</strong> Your quality milestones were a passive trigger ("we will check"). McKinsey added an active mechanism ($12M escrow with release conditions). Without that, Sonora would have had no financial reason to hit certifications quickly. Score: <strong>Calibration good, Decisiveness incomplete.</strong></li>
+        <li><strong style="color:var(--ink)">You skipped the customer step entirely.</strong> Marco's question in The Room flagged it. Pre-signing the top US customers turned out to be the single most important risk mitigation. The case taught you: when integration risk threatens revenue, get the revenue-holders bought in <em>before</em> the announcement.</li>
+        <li><strong style="color:var(--ink)">Helena's fallback question matters.</strong> Sonora's family did push back on the option clause. McKinsey's team had a pre-prepared structural alternative (a put option to Sonora at a 15% premium). You did not. Pattern: <em>always know the second offer before you walk into the negotiation.</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+    <div class="mono" style="font-size:10px;color:var(--muted);letter-spacing:1px">CASE 08 COMPLETE · JUDGMENT SCORE UPDATING</div>
+    <button class="btn-primary" onclick="showTab('fg', 3, document.querySelectorAll('#app-forge .tab')[3])">VIEW YOUR PROFILE →</button>
+  </div>
+</div>
+
+<!-- THE PROFILE -->
+<div class="content" id="fg-tab3">
+  <div class="sec-label">THE PROFILE · LUCAS HARTMANN · WEEK 9 · 8 REPS</div>
+  <div class="sec-title">Your Judgment Profile</div>
+  <div class="sec-sub">Updated after each rep. Drives staffing decisions, mentoring pairings, and promotion criteria.</div>
+
+  <div class="score-big">
+    <div class="score-hero">
+      <div class="score-num">69</div>
+      <div class="score-lbl">OVERALL JUDGMENT · /100</div>
+      <div class="score-trend">▲ +4 since Week 6 (above first-year median: 61)</div>
+    </div>
+    <div class="dim-list">
+      <div class="h3" style="margin-bottom:14px">DIMENSION BREAKDOWN</div>
+      <div class="dim">
+        <div class="dim-hdr"><span class="dim-name">Calibration</span><span class="dim-score">71/100 · ▲ +5</span></div>
+        <div class="dim-bar"><div class="dim-fill" style="width:71%"></div></div>
+        <div class="dim-note">Recommendations match McKinsey's actual advice 7 of 8 times in structure</div>
+      </div>
+      <div class="dim">
+        <div class="dim-hdr"><span class="dim-name">Decisiveness</span><span class="dim-score">82/100 · ▲ +2</span></div>
+        <div class="dim-bar"><div class="dim-fill" style="width:82%"></div></div>
+        <div class="dim-note">Strong: commits to a specific recommendation under uncertainty</div>
+      </div>
+      <div class="dim">
+        <div class="dim-hdr"><span class="dim-name">Risk awareness</span><span class="dim-score">58/100 · ▲ +8</span></div>
+        <div class="dim-bar"><div class="dim-fill" style="width:58%;background:var(--amber)"></div></div>
+        <div class="dim-note">Improving but still under-weights stakeholder risk (customers, employees, regulators)</div>
+      </div>
+      <div class="dim">
+        <div class="dim-hdr"><span class="dim-name">Pattern recognition</span><span class="dim-score">64/100 · ▲ +3</span></div>
+        <div class="dim-bar"><div class="dim-fill" style="width:64%"></div></div>
+        <div class="dim-note">Strong on financial patterns. Weaker on relational and political dynamics</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-top:0">
+    <div class="card" style="padding:20px">
+      <div class="h3" style="margin-bottom:10px">RECENT REPS · LAST 8</div>
+      <table class="ptbl" style="font-size:13px">
+        <thead><tr><th>#</th><th>Case</th><th>Sector</th><th>Score</th></tr></thead>
+        <tbody>
+          <tr><td>08</td><td>Aurora · Tariff M&amp;A</td><td>Auto</td><td>72</td></tr>
+          <tr><td>07</td><td>Halden · AI integration</td><td>Industrial</td><td>68</td></tr>
+          <tr><td>06</td><td>Verdaza · Market entry</td><td>CPG</td><td>71</td></tr>
+          <tr><td>05</td><td>BlueOak · Restructuring</td><td>Retail</td><td>64</td></tr>
+          <tr><td>04</td><td>Meridian · Pricing</td><td>Industrial</td><td>66</td></tr>
+          <tr><td>03</td><td>Castellum · Divestiture</td><td>Financial</td><td>61</td></tr>
+          <tr><td>02</td><td>Tellus · Climate strategy</td><td>Energy</td><td>57</td></tr>
+          <tr><td>01</td><td>Foster · Talent strategy</td><td>Tech</td><td>54</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="padding:20px;border-left:3px solid var(--gold)">
+      <div class="h3 h3g">YOUR MENTOR'S NOTE</div>
+      <p style="font-size:14px;color:var(--ink);line-height:1.6;margin-top:8px;font-style:italic">"Lucas, your calibration is moving fast. The Aurora case showed you can structure a complex deal at near-partner quality. The gap is stakeholder reasoning. Your next three reps will deliberately staff you on cases where the financial answer is easy but the people answer is hard. Marco Vitali has agreed to be your shadow on those."</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px">— Patricia Liang, Partner Advisor · May 19, 2026</p>
+
+      <div class="h3" style="margin-top:18px">NEXT REP ASSIGNED</div>
+      <div style="background:var(--bg);padding:12px 14px;margin-top:6px">
+        <div style="font-size:13px;color:var(--ink);font-weight:600">Case 09 · Northwind Foods · Restructuring with Union</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">Targeted at Risk Awareness · Available next Monday</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ftr">
+  <span>MCKINSEY FORGE · INTERNAL TRAINING SYSTEM · CONFIDENTIAL</span>
+  <span>WEEK 9 OF 52 · LONDON OFFICE COHORT 2025</span>
+</div>
+</div>
+
+<script>
+function showApp(name, btn) {
+  document.querySelectorAll('.app').forEach(a => a.classList.remove('active'));
+  document.getElementById('app-'+name).classList.add('active');
+  if (btn) {
+    document.querySelectorAll('.mtoggle button').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+  }
+  // Redraw charts when needed
+  if (name === 'iroom') setTimeout(() => { drawCharts(currentSc); drawPeerChart(); }, 50);
+}
+
+function showTab(prefix, n, btn) {
+  const app = prefix === 'ir' ? '#app-iroom' : '#app-forge';
+  document.querySelectorAll(app+' .content').forEach((c,i) => c.classList.toggle('active', i===n));
+  document.querySelectorAll(app+' .tab').forEach((t,i) => t.classList.toggle('active', i===n));
+  if (prefix === 'ir' && n===1) drawCharts(currentSc);
+  if (prefix === 'ir' && n===2) drawPeerChart();
+}
+
+function toggleSignal(el) {
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.signal').forEach(s => s.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+
+const scenarios = [
+  { margin:[18.2,17.5,17.1,16.8,17.2,17.8,18.1,18.5], revenue:[320,328,335,340,348,355,362,370], rec:"Under the base case, maintain current sourcing with incremental diversification. Monitor USMCA negotiations quarterly. Your margins hold above 17%, giving you room to invest in AI-driven supply chain optimization." },
+  { margin:[18.2,16.0,14.2,12.8,12.5,13.0,13.8,14.5], revenue:[320,310,295,285,280,288,295,305], rec:"Tariff escalation compresses margins to 12.5% by Q4 2026. Immediate action: identify 3-5 domestic or USMCA-compliant alternative suppliers for your top 20 imported components. Build a 90-day emergency sourcing plan." },
+  { margin:[18.2,15.5,14.0,15.2,17.0,18.5,19.8,21.0], revenue:[320,305,298,310,330,352,375,400], rec:"The nearshoring pivot causes 18 months of margin pain (bottoming at 14% in Q3 2026) but delivers structural advantage by 2027. By Q4 2027, margins exceed the base case at 21%. Companies that moved first captured 2-3% permanent margin advantage." }
+];
+const qs = ["Q1 '26","Q2 '26","Q3 '26","Q4 '26","Q1 '27","Q2 '27","Q3 '27","Q4 '27"];
+let currentSc = 0;
+
+function selectScenario(n) {
+  currentSc = n;
+  document.querySelectorAll('.sc-card').forEach((c,i) => {
+    c.classList.toggle('active', i===n);
+    c.querySelector('.mono').style.color = i===n ? '#1a56db' : '#94a3b8';
+  });
+  document.getElementById('sc-rec').textContent = scenarios[n].rec;
+  drawCharts(n);
+}
+function runScenario() { selectScenario(1); }
+
+function drawCharts(n) {
+  drawLineChart('marginChart', scenarios[n].margin, 10, 22, '%');
+  drawBarChart('revenueChart', scenarios[n].revenue, '$');
+}
+function drawLineChart(id, data, minY, maxY, suffix) {
+  const c = document.getElementById(id); if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const pad = {t:10,r:10,b:30,l:40};
+  const cw = w-pad.l-pad.r, ch = h-pad.t-pad.b;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.5;
+  for (let i=0;i<=4;i++) {
+    const y = pad.t + ch * i/4;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    const val = maxY - (maxY-minY)*i/4;
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px IBM Plex Mono'; ctx.textAlign = 'right';
+    ctx.fillText(val.toFixed(1)+suffix, pad.l-6, y+3);
+  }
+  ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8';
+  data.forEach((v,i) => {
+    const x = pad.l + cw*i/(data.length-1);
+    ctx.fillText(qs[i], x, h-6);
+  });
+  ctx.strokeStyle = '#1a56db'; ctx.lineWidth = 2.5; ctx.beginPath();
+  data.forEach((v,i) => {
+    const x = pad.l + cw*i/(data.length-1);
+    const y = pad.t + ch*(1-(v-minY)/(maxY-minY));
+    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  data.forEach((v,i) => {
+    const x = pad.l + cw*i/(data.length-1);
+    const y = pad.t + ch*(1-(v-minY)/(maxY-minY));
+    ctx.fillStyle = '#1a56db'; ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x,y,2,0,Math.PI*2); ctx.fill();
+  });
+}
+function drawBarChart(id, data, prefix) {
+  const c = document.getElementById(id); if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const pad = {t:10,r:10,b:30,l:40};
+  const cw = w-pad.l-pad.r, ch = h-pad.t-pad.b;
+  ctx.clearRect(0,0,w,h);
+  const maxV = Math.ceil(Math.max(...data)/50)*50;
+  const barW = cw/data.length*0.6;
+  const gap = cw/data.length*0.4;
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 0.5;
+  for (let i=0;i<=4;i++) {
+    const y = pad.t + ch*i/4;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    const val = maxV - maxV*i/4;
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px IBM Plex Mono'; ctx.textAlign = 'right';
+    ctx.fillText(prefix+val, pad.l-6, y+3);
+  }
+  data.forEach((v,i) => {
+    const x = pad.l + (cw/data.length)*i + gap/2;
+    const bh = ch*(v/maxV);
+    const y = pad.t + ch - bh;
+    ctx.fillStyle = '#1a56db';
+    ctx.beginPath(); ctx.roundRect(x,y,barW,bh,2); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px IBM Plex Mono'; ctx.textAlign = 'center';
+    ctx.fillText(qs[i], x+barW/2, h-6);
+  });
+}
+function drawPeerChart() {
+  const c = document.getElementById('peerChart'); if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const pad = {t:10,r:10,b:60,l:50};
+  const cw = w-pad.l-pad.r, ch = h-pad.t-pad.b;
+  ctx.clearRect(0,0,w,h);
+  const peers = [{n:"You",v:320,c:"#1a56db"},{n:"Peer A",v:410,c:"#e2e8f0"},{n:"Peer B",v:285,c:"#e2e8f0"},{n:"Peer C",v:520,c:"#e2e8f0"},{n:"Peer D",v:195,c:"#e2e8f0"},{n:"Avg",v:346,c:"#d4a843"}];
+  const maxV = 600;
+  const barH = ch/peers.length*0.65;
+  const gapH = ch/peers.length*0.35;
+  peers.forEach((p,i) => {
+    const y = pad.t + (ch/peers.length)*i + gapH/2;
+    const bw = cw*(p.v/maxV);
+    ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.roundRect(pad.l,y,bw,barH,2); ctx.fill();
+    ctx.fillStyle = '#4a5568'; ctx.font = '11px Source Sans 3'; ctx.textAlign = 'right';
+    ctx.fillText(p.n, pad.l-6, y+barH/2+4);
+    ctx.fillStyle = '#111827'; ctx.font = '600 11px IBM Plex Mono'; ctx.textAlign = 'left';
+    ctx.fillText('$'+p.v+'M', pad.l+bw+6, y+barH/2+4);
+  });
+}
+
+function bookPartner(btn, name) {
+  document.querySelectorAll('.book-btn').forEach(b => { b.textContent='BOOK CALL'; b.classList.remove('booked'); });
+  btn.textContent = 'BOOKED ✓';
+  btn.classList.add('booked');
+  document.getElementById('confirmName').textContent = 'Call confirmed with ' + name;
+  document.getElementById('confirmBox').classList.add('show');
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => { drawCharts(0); drawPeerChart(); }, 100);
+});
+</script>
+</body>
+</html>
